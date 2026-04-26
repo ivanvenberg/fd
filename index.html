@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal.ai — AI Agent for B2B Social Selling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0e0c;--paper:#f4f1ea;--cream:#ede9df;
+  --accent:#c8502a;--accent-soft:#e8cdc4;--muted:#6b6560;
+  --border:rgba(15,14,12,0.12);--green:#2d9e6b;
+  --green-soft:#d4f0e4;--yellow:#d4940a;--yellow-soft:#fdf0cc;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+button{font-family:'Instrument Sans',sans-serif;cursor:pointer}
+#landing{display:block}
+#app{display:none}
+
+/* ── LANDING NAV ── */
+.lp-nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:18px 48px;display:flex;align-items:center;justify-content:space-between;background:rgba(244,241,234,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.logo{font-family:'DM Mono',monospace;font-size:15px;font-weight:500}
+.logo span{color:var(--accent)}
+.lp-nav-links{display:flex;gap:28px;align-items:center}
+.lp-nav-links a{font-size:13px;color:var(--muted);text-decoration:none;text-transform:uppercase;letter-spacing:.05em;transition:color .2s}
+.lp-nav-links a:hover{color:var(--ink)}
+.nav-cta-btn{background:var(--ink);color:var(--paper);border:none;padding:10px 22px;border-radius:2px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;transition:background .2s}
+.nav-cta-btn:hover{background:var(--accent)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;padding:140px 48px 80px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-120px;top:60px;width:600px;height:600px;background:radial-gradient(circle,var(--accent-soft) 0%,transparent 70%);opacity:.5;pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:6px 14px;border-radius:2px;margin-bottom:32px;opacity:0;animation:fadeUp .6s .1s forwards}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(42px,5vw,66px);line-height:1.05;letter-spacing:-.02em;margin-bottom:28px;opacity:0;animation:fadeUp .7s .2s forwards}
+h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:18px;line-height:1.65;color:var(--muted);max-width:480px;margin-bottom:48px;opacity:0;animation:fadeUp .7s .35s forwards}
+.hero-actions{display:flex;gap:16px;align-items:center;opacity:0;animation:fadeUp .7s .5s forwards}
+.btn-primary{background:var(--ink);color:var(--paper);padding:14px 32px;font-size:14px;font-weight:600;border:none;border-radius:2px;transition:background .2s,transform .15s;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:var(--accent);transform:translateY(-1px)}
+.btn-ghost-link{color:var(--muted);font-size:14px;text-decoration:none;transition:color .2s;display:flex;align-items:center;gap:6px}
+.btn-ghost-link:hover{color:var(--ink)}
+.btn-ghost-link::after{content:'→';transition:transform .2s}
+.btn-ghost-link:hover::after{transform:translateX(4px)}
+
+/* hero cards */
+.hero-visual{opacity:0;animation:fadeIn .9s .4s forwards}
+.feed-card{background:white;border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:transform .3s}
+.feed-card:hover{transform:translateX(-4px)}
+.feed-card.highlighted{border-color:var(--accent);background:#fef9f7}
+.fc-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fc-av{width:36px;height:36px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.fc-name{font-size:13px;font-weight:600}
+.fc-role{font-size:11px;color:var(--muted)}
+.fc-text{font-size:13px;line-height:1.6;color:#2a2926;margin-bottom:12px}
+.fc-signal{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:2px;display:inline-block}
+.agent-bubble{background:var(--ink);color:var(--paper);border-radius:8px 8px 8px 2px;padding:14px 18px;font-size:13px;line-height:1.6;margin-top:12px}
+.agent-bubble::before{content:'AI agent';font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px;letter-spacing:.06em}
+
+/* ── LP SECTIONS ── */
+.lp-sec{padding:100px 48px;border-top:1px solid var(--border)}
+.sec-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+h2{font-family:'DM Serif Display',serif;font-size:clamp(32px,4vw,52px);line-height:1.1;letter-spacing:-.02em;margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:60px;border:1px solid var(--border)}
+.step{padding:40px 36px;border-right:1px solid var(--border);transition:background .2s}
+.step:last-child{border-right:none}
+.step:hover{background:var(--cream)}
+.step-num{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:20px;display:block}
+.step h3{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:14px}
+.step p{font-size:14px;line-height:1.7;color:var(--muted)}
+.proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:60px}
+.proof-item{background:var(--paper);padding:40px 36px}
+.proof-num{font-family:'DM Serif Display',serif;font-size:52px;line-height:1;color:var(--accent);margin-bottom:8px}
+.proof-desc{font-size:14px;color:var(--muted);line-height:1.6}
+.who-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:60px}
+.who-card{border:1px solid var(--border);padding:32px;border-radius:2px;transition:border-color .2s,background .2s}
+.who-card:hover{border-color:var(--accent);background:#fef9f7}
+.who-icon{font-size:28px;margin-bottom:16px}
+.who-card h3{font-size:17px;font-weight:600;margin-bottom:10px}
+.who-card p{font-size:14px;color:var(--muted);line-height:1.65}
+
+/* ── CODE GATE ── */
+.cta-sec{padding:100px 48px;background:var(--ink);color:var(--paper);text-align:center}
+.cta-sec h2{color:var(--paper);margin-bottom:16px}
+.cta-sub{color:rgba(244,241,234,.55);font-size:17px;margin-bottom:12px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.6}
+.code-hint{font-family:'DM Mono',monospace;font-size:12px;color:rgba(244,241,234,.3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:36px}
+.code-row{display:flex;gap:12px;justify-content:center;max-width:380px;margin:0 auto}
+.code-input{flex:1;padding:14px 20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--paper);font-family:'DM Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;border-radius:2px;outline:none;text-align:center}
+.code-input::placeholder{color:rgba(244,241,234,.22);text-transform:none;font-size:13px;letter-spacing:.04em}
+.code-input:focus{border-color:var(--accent)}
+.btn-enter{background:var(--accent);color:white;border:none;padding:14px 28px;font-size:14px;font-weight:600;border-radius:2px;white-space:nowrap;transition:opacity .2s}
+.btn-enter:hover{opacity:.85}
+.code-err{margin-top:14px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase;min-height:18px}
+.lp-footer{padding:32px 48px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)}
+.lp-footer-copy{font-size:12px;color:var(--muted)}
+
+/* ══════ APP ══════ */
+#app{min-height:100vh;background:#f8f6f2;display:flex}
+.sidebar{width:220px;flex-shrink:0;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sb-logo{padding:24px 24px 20px;font-family:'DM Mono',monospace;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo span{color:var(--accent)}
+.sb-user{padding:16px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-user-name{font-size:13px;font-weight:600}
+.sb-badge{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.sb-nav{flex:1;padding:16px 0}
+.sb-nav-label{padding:16px 24px 6px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,234,.25)}
+.sb-btn{display:flex;align-items:center;gap:10px;padding:10px 24px;width:100%;font-size:13px;color:rgba(244,241,234,.55);background:none;border:none;border-left:2px solid transparent;text-align:left;transition:color .15s,background .15s,border-color .15s}
+.sb-btn:hover{color:var(--paper);background:rgba(255,255,255,.05)}
+.sb-btn.active{color:var(--paper);border-left-color:var(--accent);background:rgba(200,80,42,.12)}
+.sb-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-logout{background:none;border:1px solid rgba(255,255,255,.15);color:rgba(244,241,234,.5);padding:8px 16px;border-radius:2px;font-size:12px;width:100%;transition:all .15s}
+.sb-logout:hover{border-color:var(--accent);color:var(--paper)}
+.main{margin-left:220px;flex:1;overflow-y:auto;min-height:100vh}
+.topbar{background:white;border-bottom:1px solid var(--border);padding:16px 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:20px}
+.topbar-right{display:flex;gap:12px;align-items:center}
+.tag-pro{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:2px}
+.page{display:none}
+.page.active{display:block}
+.page-body{padding:32px 36px}
+
+/* stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat{background:white;border:1px solid var(--border);border-radius:4px;padding:20px 24px}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-n{font-family:'DM Serif Display',serif;font-size:36px;line-height:1}
+.stat-n.g{color:var(--green)}
+.stat-d{font-size:12px;color:var(--green);margin-top:4px}
+.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sec-hd h3{font-family:'DM Serif Display',serif;font-size:20px}
+.btn-dark{background:var(--ink);color:var(--paper);border:none;padding:8px 16px;font-size:12px;font-weight:600;border-radius:2px;transition:background .15s}
+.btn-dark:hover{background:var(--accent)}
+.btn-line{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 16px;font-size:12px;border-radius:2px;transition:all .15s}
+.btn-line:hover{border-color:var(--ink);color:var(--ink)}
+
+/* signal cards */
+.sig-card{background:white;border:1px solid var(--border);border-radius:4px;padding:20px 24px;margin-bottom:12px;display:grid;grid-template-columns:40px 1fr 60px;gap:16px;align-items:start;transition:border-color .15s}
+.sig-card:hover{border-color:rgba(15,14,12,.3)}
+.sig-card.hot{border-left:3px solid var(--accent)}
+.sig-av{width:40px;height:40px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sig-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.sig-role{font-size:11px;color:var(--muted);margin-bottom:8px}
+.sig-text{font-size:13px;color:#2a2926;line-height:1.55;margin-bottom:10px}
+.sig-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em;padding:3px 8px;border-radius:2px}
+.tag.i{background:var(--accent-soft);color:var(--accent)}
+.tag.g{background:var(--green-soft);color:var(--green)}
+.tag.h{background:var(--yellow-soft);color:var(--yellow)}
+.tag.c{background:#e8e4f0;color:#5b4ca0}
+.sig-score-col{text-align:right}
+.sig-score{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--accent)}
+.sig-score-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.sig-actions{display:flex;gap:8px;margin-top:12px}
+.btn-draft{background:var(--accent);color:white;border:none;padding:7px 14px;font-size:12px;font-weight:600;border-radius:2px;transition:opacity .15s}
+.btn-draft:hover{opacity:.85}
+
+/* accounts */
+.accts-table{width:100%;border-collapse:collapse;background:white;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.accts-table th{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 20px;text-align:left;background:var(--cream);border-bottom:1px solid var(--border)}
+.accts-table td{padding:14px 20px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.accts-table tr:last-child td{border-bottom:none}
+.accts-table tr:hover td{background:#fafaf8}
+.acct-name{font-weight:600;margin-bottom:2px}
+.acct-sub{font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.h{background:var(--accent)}
+.dot.w{background:var(--yellow)}
+.dot.c{background:#c0bdb8}
+.bar-wrap{width:80px;background:var(--cream);border-radius:2px;height:6px;overflow:hidden}
+.bar{height:100%;border-radius:2px;background:var(--accent)}
+
+/* drafts */
+.draft-card{background:white;border:1px solid var(--border);border-radius:4px;padding:24px;margin-bottom:16px}
+.draft-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.draft-to{font-size:13px;font-weight:600}
+.draft-ch{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:var(--cream);color:var(--muted);padding:3px 8px;border-radius:2px}
+.draft-body{font-size:14px;line-height:1.7;color:#2a2926;background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:16px 20px;margin-bottom:16px}
+.draft-foot{display:flex;gap:10px}
+
+/* settings */
+.set-block{background:white;border:1px solid var(--border);border-radius:4px;padding:28px;margin-bottom:20px}
+.set-block h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.set-block>p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.set-field{margin-bottom:16px}
+.set-field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;color:var(--muted)}
+.set-field input,.set-field textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:2px;font-size:14px;outline:none;background:var(--paper);color:var(--ink);transition:border-color .15s;font-family:inherit}
+.set-field input:focus,.set-field textarea:focus{border-color:var(--accent)}
+.set-field textarea{resize:vertical;min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:'DM Mono',monospace;font-size:11px;background:var(--cream);border:1px solid var(--border);border-radius:2px;padding:4px 10px;transition:all .15s}
+.chip:hover,.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.save-row{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(15,14,12,.72);z-index:500;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:6px;padding:32px;width:560px;max-width:92vw;position:relative;animation:mIn .2s ease}
+@keyframes mIn{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-x{position:absolute;top:16px;right:16px;background:none;border:none;font-size:18px;color:var(--muted)}
+.modal h3{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:8px}
+.modal-sub{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.modal textarea{width:100%;height:160px;padding:14px;border:1px solid var(--border);border-radius:4px;font-size:14px;line-height:1.65;outline:none;resize:none;color:var(--ink);font-family:inherit}
+.modal textarea:focus{border-color:var(--accent)}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+@media(max-width:900px){
+  .lp-nav{padding:16px 20px}
+  .hero{grid-template-columns:1fr;padding:110px 20px 60px;gap:40px}
+  .lp-sec{padding:64px 20px}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:none;border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:none}
+  .proof-grid,.who-grid{grid-template-columns:1fr}
+  .cta-sec{padding:72px 20px}
+  .code-row{flex-direction:column}
+  .lp-footer{flex-direction:column;gap:10px;text-align:center;padding:24px 20px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .sidebar{width:200px}
+  .main{margin-left:200px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ LANDING ══════ -->
+<div id="landing">
+<nav class="lp-nav">
+  <div class="logo">Signal<span>.</span>ai</div>
+  <div class="lp-nav-links">
+    <a href="#how">How it works</a>
+    <a href="#who">Who it's for</a>
+    <button class="nav-cta-btn" id="lp-cta-nav">Get access</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="hero-tag">AI agent for B2B sales</div>
+    <h1>Close deals,<br>not <em>LinkedIn</em><br>tabs</h1>
+    <p class="hero-sub">Signal monitors your target accounts 24/7, detects buying intent signals, and drafts personalized outreach at exactly the right moment.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="hero-cta">Get early access</button>
+      <a href="#how" class="btn-ghost-link">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="feed-card highlighted">
+      <div class="fc-header"><div class="fc-av">DK</div><div><div class="fc-name">David Kowalski</div><div class="fc-role">VP Sales · TechCorp</div></div></div>
+      <div class="fc-text">"We're migrating our entire sales stack this quarter. Looking for a partner who understands enterprise-scale ops and can move fast..."</div>
+      <div class="fc-signal">🎯 Signal: purchase intent detected</div>
+      <div class="agent-bubble">David, saw your post. We helped a similar team in fintech cut their sales cycle by 40% last quarter. Happy to show you how — 15 minutes?</div>
+    </div>
+    <div class="feed-card">
+      <div class="fc-header"><div class="fc-av">AM</div><div><div class="fc-name">Anna Mitchell</div><div class="fc-role">CMO · Retailchain</div></div></div>
+      <div class="fc-text">"Hiring a Head of Growth. Expanding into 3 new markets in Q2. Exciting times ahead..."</div>
+      <div class="fc-signal">📈 Signal: growth phase</div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="how">
+  <div class="sec-label">/ How it works</div>
+  <h2>Three steps from signal<br>to meeting booked</h2>
+  <div class="steps">
+    <div class="step"><span class="step-num">01 — Monitor</span><h3>Agent watches your accounts 24/7</h3><p>Upload your TAM. Signal tracks posts, job changes, competitor mentions, hiring signals, and other intent triggers automatically.</p></div>
+    <div class="step"><span class="step-num">02 — Prioritize</span><h3>Hot accounts surface to the top</h3><p>Every signal gets scored. The agent explains why this account is hot right now and suggests the exact angle for outreach.</p></div>
+    <div class="step"><span class="step-num">03 — Outreach</span><h3>Personalized message ready to send</h3><p>The agent knows your product, case studies, and account context. Draft is ready — review, edit if needed, hit send.</p></div>
+  </div>
+</section>
+
+<section class="lp-sec" style="padding-top:0;border-top:none">
+  <div class="proof-grid">
+    <div class="proof-item"><div class="proof-num">3×</div><div class="proof-desc">more personalized touchpoints with the same time investment</div></div>
+    <div class="proof-item"><div class="proof-num">−70%</div><div class="proof-desc">time spent on manual LinkedIn monitoring and outreach prep</div></div>
+    <div class="proof-item"><div class="proof-num">+40%</div><div class="proof-desc">reply rate — right message, right moment, right context</div></div>
+  </div>
+</section>
+
+<section class="lp-sec" id="who">
+  <div class="sec-label">/ Who it's for</div>
+  <h2>If you do complex<br>B2B sales</h2>
+  <div class="who-grid">
+    <div class="who-card"><div class="who-icon">🎯</div><h3>Account Executive</h3><p>Managing 50+ accounts and can't keep up? Signal watches them all and alerts you the moment one is ready to talk.</p></div>
+    <div class="who-card"><div class="who-icon">📊</div><h3>Head of Sales / RevOps</h3><p>Want a systematic pipeline not dependent on personal hustle? Signal turns your ABM list into a managed machine.</p></div>
+    <div class="who-card"><div class="who-icon">✍️</div><h3>Founder-led sales</h3><p>Running sales while building the product? Signal keeps 100+ accounts warm without stealing focus from development.</p></div>
+    <div class="who-card"><div class="who-icon">🚀</div><h3>B2B Marketer</h3><p>Running ABM campaigns? Signal closes the loop between a buying signal and personalized outreach at exactly the right time.</p></div>
+  </div>
+</section>
+
+<section class="cta-sec" id="access">
+  <div class="sec-label" style="color:rgba(244,241,234,.3);margin-bottom:24px">/ Access</div>
+  <h2>Have an invite code?<br>Step inside.</h2>
+  <p class="cta-sub">We're in closed beta. Each team gets personal onboarding and full platform access — no credit card, ever.</p>
+  <p class="code-hint">Enter your access code below</p>
+  <div class="code-row">
+    <input class="code-input" id="code-in" type="text" placeholder="your code" maxlength="12" autocomplete="off" spellcheck="false">
+    <button class="btn-enter" id="code-btn">Enter →</button>
+  </div>
+  <div class="code-err" id="code-err"></div>
+</section>
+
+<footer class="lp-footer">
+  <div class="logo">Signal<span>.</span>ai</div>
+  <div class="lp-footer-copy">© 2026 Signal.ai — All rights reserved</div>
+</footer>
+</div><!-- /landing -->
+
+
+<!-- ══════ APP ══════ -->
+<div id="app">
+<nav class="sidebar">
+  <div class="sb-logo">Signal<span>.</span>ai</div>
+  <div class="sb-user"><div class="sb-user-name">Early Access User</div><div class="sb-badge">✦ Pro · Full access</div></div>
+  <div class="sb-nav">
+    <div class="sb-nav-label">Main</div>
+    <button class="sb-btn active" data-page="dashboard">⚡ &nbsp;Dashboard</button>
+    <button class="sb-btn" data-page="signals">🎯 &nbsp;Signals</button>
+    <button class="sb-btn" data-page="accounts">🏢 &nbsp;Accounts</button>
+    <button class="sb-btn" data-page="drafts">✉️ &nbsp;Drafts</button>
+    <div class="sb-nav-label">Config</div>
+    <button class="sb-btn" data-page="settings">⚙️ &nbsp;Settings</button>
+  </div>
+  <div class="sb-bottom"><button class="sb-logout" id="logout-btn">← Back to site</button></div>
+</nav>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="pg-dashboard">
+    <div class="topbar"><div class="topbar-title">Dashboard</div><div class="topbar-right"><span class="tag-pro">Pro Access</span></div></div>
+    <div class="page-body">
+      <div class="stats-row">
+        <div class="stat"><div class="stat-lbl">Accounts tracked</div><div class="stat-n">48</div><div class="stat-d">↑ 6 added this week</div></div>
+        <div class="stat"><div class="stat-lbl">New signals</div><div class="stat-n g">12</div><div class="stat-d">3 hot right now</div></div>
+        <div class="stat"><div class="stat-lbl">Drafts ready</div><div class="stat-n">7</div><div class="stat-d">Awaiting review</div></div>
+        <div class="stat"><div class="stat-lbl">Meetings booked</div><div class="stat-n">3</div><div class="stat-d">↑ 1 vs last week</div></div>
+      </div>
+      <div class="sec-hd"><h3>Hot signals today</h3><button class="btn-dark" data-page="signals">View all →</button></div>
+      <div class="sig-card hot">
+        <div class="sig-av">DK</div>
+        <div>
+          <div class="sig-name">David Kowalski</div><div class="sig-role">VP Sales · TechCorp · 340 employees</div>
+          <div class="sig-text">"We're migrating our entire sales stack this quarter. Looking for a partner who understands enterprise-scale ops and can move fast. DMs open."</div>
+          <div class="sig-tags"><span class="tag i">🎯 Purchase intent</span><span class="tag c">🔄 Stack migration</span></div>
+          <div class="sig-actions">
+            <button class="btn-draft" data-to="David Kowalski" data-role="VP Sales · TechCorp" data-msg="David, saw your post about the stack migration. We've helped 3 enterprise teams in similar situations — cut their sales cycle by 40% in under 90 days. Worth a 15-min call to see if it fits?">✦ Open AI draft</button>
+            <button class="btn-line">View profile</button>
+          </div>
+        </div>
+        <div class="sig-score-col"><div class="sig-score">94</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+      <div class="sig-card hot">
+        <div class="sig-av">AM</div>
+        <div>
+          <div class="sig-name">Anna Mitchell</div><div class="sig-role">CMO · Retailchain · 520 employees</div>
+          <div class="sig-text">"Excited to announce we're expanding to 3 new markets in Q2. Hiring aggressively across growth and marketing."</div>
+          <div class="sig-tags"><span class="tag g">📈 Expansion signal</span><span class="tag h">👥 Hiring spike</span></div>
+          <div class="sig-actions">
+            <button class="btn-draft" data-to="Anna Mitchell" data-role="CMO · Retailchain" data-msg="Anna, congrats on the Q2 expansion — 3 new markets at once is no small thing. We help marketing teams scale ABM programs without proportionally scaling headcount. Open to a quick chat?">✦ Open AI draft</button>
+            <button class="btn-line">View profile</button>
+          </div>
+        </div>
+        <div class="sig-score-col"><div class="sig-score">87</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNALS -->
+  <div class="page" id="pg-signals">
+    <div class="topbar"><div class="topbar-title">Signals feed</div><div class="topbar-right"><button class="btn-line">Filter</button><button class="btn-dark">Refresh</button></div></div>
+    <div class="page-body">
+      <div class="sig-card hot">
+        <div class="sig-av">DK</div>
+        <div><div class="sig-name">David Kowalski</div><div class="sig-role">VP Sales · TechCorp</div><div class="sig-text">"We're migrating our entire sales stack this quarter. Looking for a partner who understands enterprise-scale ops."</div><div class="sig-tags"><span class="tag i">🎯 Purchase intent</span><span class="tag c">🔄 Stack migration</span></div><div class="sig-actions"><button class="btn-draft" data-to="David Kowalski" data-role="VP Sales · TechCorp" data-msg="David, saw your post about the stack migration. We've helped 3 enterprise teams in similar situations — cut their sales cycle by 40% in under 90 days. Worth a 15-min call?">✦ Open AI draft</button><button class="btn-line">View profile</button></div></div>
+        <div class="sig-score-col"><div class="sig-score">94</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+      <div class="sig-card hot">
+        <div class="sig-av">AM</div>
+        <div><div class="sig-name">Anna Mitchell</div><div class="sig-role">CMO · Retailchain</div><div class="sig-text">"Expanding to 3 new markets in Q2. Hiring aggressively across growth and marketing. Big quarter ahead."</div><div class="sig-tags"><span class="tag g">📈 Expansion</span><span class="tag h">👥 Hiring spike</span></div><div class="sig-actions"><button class="btn-draft" data-to="Anna Mitchell" data-role="CMO · Retailchain" data-msg="Anna, congrats on the Q2 expansion. We help marketing teams scale ABM programs without proportionally scaling headcount. Open to a quick chat?">✦ Open AI draft</button><button class="btn-line">View profile</button></div></div>
+        <div class="sig-score-col"><div class="sig-score">87</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+      <div class="sig-card">
+        <div class="sig-av">MS</div>
+        <div><div class="sig-name">Marcus Stern</div><div class="sig-role">Head of Revenue · FinScale</div><div class="sig-text">"Our current CRM is becoming a bottleneck. Starting to evaluate alternatives. Would love recommendations from folks who've been through this."</div><div class="sig-tags"><span class="tag c">🔄 CRM evaluation</span><span class="tag i">🎯 Active buying</span></div><div class="sig-actions"><button class="btn-draft" data-to="Marcus Stern" data-role="Head of Revenue · FinScale" data-msg="Marcus, saw you're evaluating CRM alternatives. We've worked with a few RevOps teams in your space through exactly this — happy to share what we've seen work. 20 minutes?">✦ Open AI draft</button><button class="btn-line">View profile</button></div></div>
+        <div class="sig-score-col"><div class="sig-score">79</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+      <div class="sig-card">
+        <div class="sig-av">LP</div>
+        <div><div class="sig-name">Laura Park</div><div class="sig-role">VP Marketing · Cloudify</div><div class="sig-text">"Promoted to VP Marketing — excited to build out the team and redefine our go-to-market motion."</div><div class="sig-tags"><span class="tag h">👥 New exec hire</span><span class="tag g">📈 Org change</span></div><div class="sig-actions"><button class="btn-draft" data-to="Laura Park" data-role="VP Marketing · Cloudify" data-msg="Laura, congrats on the VP role! New exec + GTM rebuild is exactly the moment we're most useful. We help marketing leaders build pipeline systems that scale with the team. Worth a conversation?">✦ Open AI draft</button><button class="btn-line">View profile</button></div></div>
+        <div class="sig-score-col"><div class="sig-score">72</div><div class="sig-score-lbl">intent score</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="page" id="pg-accounts">
+    <div class="topbar"><div class="topbar-title">Target accounts</div><div class="topbar-right"><button class="btn-line">Import CSV</button><button class="btn-dark">+ Add account</button></div></div>
+    <div class="page-body">
+      <table class="accts-table">
+        <thead><tr><th>Company</th><th>Key contact</th><th>Status</th><th>Last signal</th><th>Score</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><div class="acct-name">TechCorp</div><div class="acct-sub">techcorp.io · 340 emp.</div></td><td>David Kowalski, VP Sales</td><td><span class="dot h"></span>Hot</td><td>2h ago</td><td><div class="bar-wrap"><div class="bar" style="width:94%"></div></div></td><td><button class="btn-line">View</button></td></tr>
+          <tr><td><div class="acct-name">Retailchain</div><div class="acct-sub">retailchain.com · 520 emp.</div></td><td>Anna Mitchell, CMO</td><td><span class="dot h"></span>Hot</td><td>5h ago</td><td><div class="bar-wrap"><div class="bar" style="width:87%"></div></div></td><td><button class="btn-line">View</button></td></tr>
+          <tr><td><div class="acct-name">FinScale</div><div class="acct-sub">finscale.co · 180 emp.</div></td><td>Marcus Stern, Head of Revenue</td><td><span class="dot w"></span>Warm</td><td>1d ago</td><td><div class="bar-wrap"><div class="bar" style="width:79%;background:var(--yellow)"></div></div></td><td><button class="btn-line">View</button></td></tr>
+          <tr><td><div class="acct-name">Cloudify</div><div class="acct-sub">cloudify.io · 210 emp.</div></td><td>Laura Park, VP Marketing</td><td><span class="dot w"></span>Warm</td><td>1d ago</td><td><div class="bar-wrap"><div class="bar" style="width:72%;background:var(--yellow)"></div></div></td><td><button class="btn-line">View</button></td></tr>
+          <tr><td><div class="acct-name">Growthbase</div><div class="acct-sub">growthbase.com · 95 emp.</div></td><td>Sam Torres, CEO</td><td><span class="dot c"></span>Cold</td><td>5d ago</td><td><div class="bar-wrap"><div class="bar" style="width:31%;background:#c0bdb8"></div></div></td><td><button class="btn-line">View</button></td></tr>
+          <tr><td><div class="acct-name">NexaHR</div><div class="acct-sub">nexahr.io · 140 emp.</div></td><td>Julia Reeves, CTO</td><td><span class="dot c"></span>Cold</td><td>8d ago</td><td><div class="bar-wrap"><div class="bar" style="width:22%;background:#c0bdb8"></div></div></td><td><button class="btn-line">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DRAFTS -->
+  <div class="page" id="pg-drafts">
+    <div class="topbar"><div class="topbar-title">Outreach drafts</div><div class="topbar-right"><span style="font-size:13px;color:var(--muted)">7 awaiting review</span></div></div>
+    <div class="page-body">
+      <div class="draft-card">
+        <div class="draft-meta"><div class="fc-av" style="width:32px;height:32px;font-size:12px">DK</div><div class="draft-to">David Kowalski</div><span class="draft-ch">LinkedIn DM</span><span class="tag i" style="margin-left:auto">🎯 94 score</span></div>
+        <div class="draft-body">David, saw your post about the stack migration. We've helped 3 enterprise teams in similar situations — cut their sales cycle by 40% in under 90 days. Worth a 15-min call to see if it fits?</div>
+        <div class="draft-foot"><button class="btn-draft">Send via LinkedIn</button><button class="btn-line">Edit</button><button class="btn-line">Dismiss</button></div>
+      </div>
+      <div class="draft-card">
+        <div class="draft-meta"><div class="fc-av" style="width:32px;height:32px;font-size:12px">AM</div><div class="draft-to">Anna Mitchell</div><span class="draft-ch">LinkedIn DM</span><span class="tag g" style="margin-left:auto">📈 87 score</span></div>
+        <div class="draft-body">Anna, congrats on the Q2 expansion — 3 new markets at once is no small thing. We help marketing teams scale ABM programs without proportionally scaling headcount. Open to a quick chat?</div>
+        <div class="draft-foot"><button class="btn-draft">Send via LinkedIn</button><button class="btn-line">Edit</button><button class="btn-line">Dismiss</button></div>
+      </div>
+      <div class="draft-card">
+        <div class="draft-meta"><div class="fc-av" style="width:32px;height:32px;font-size:12px">MS</div><div class="draft-to">Marcus Stern</div><span class="draft-ch">Email</span><span class="tag c" style="margin-left:auto">🔄 79 score</span></div>
+        <div class="draft-body">Marcus, saw you're evaluating CRM alternatives. We've worked with a few RevOps teams in your space through exactly this — happy to share what we've seen work. 20 minutes?</div>
+        <div class="draft-foot"><button class="btn-draft">Send via email</button><button class="btn-line">Edit</button><button class="btn-line">Dismiss</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="pg-settings">
+    <div class="topbar"><div class="topbar-title">Settings</div><div class="topbar-right"><button class="btn-dark save-btn">Save changes</button></div></div>
+    <div class="page-body">
+      <div class="set-block">
+        <h3>Your product</h3>
+        <p>Help the agent understand what you sell. The more specific, the better the drafts.</p>
+        <div class="set-field"><label>Product name</label><input type="text" value="Signal.ai"></div>
+        <div class="set-field"><label>One-line description</label><input type="text" value="AI agent that monitors target accounts and drafts personalized B2B outreach"></div>
+        <div class="set-field"><label>Best case study / result</label><textarea>Helped a SaaS team in fintech cut their sales cycle by 40% in 90 days using AI-driven account monitoring and personalized outreach at the right moment.</textarea></div>
+        <div class="save-row"><button class="btn-dark save-btn">Save</button></div>
+      </div>
+      <div class="set-block">
+        <h3>Ideal Customer Profile</h3>
+        <p>Signal uses this to score accounts and prioritize signals that match your ICP.</p>
+        <div class="set-field"><label>Company size</label><div class="chips"><span class="chip">1–20</span><span class="chip on">21–100</span><span class="chip on">101–500</span><span class="chip">500+</span></div></div>
+        <div class="set-field"><label>Industries</label><div class="chips"><span class="chip on">SaaS / Tech</span><span class="chip on">Fintech</span><span class="chip">E-commerce</span><span class="chip">Healthcare</span></div></div>
+        <div class="set-field"><label>Target personas</label><input type="text" value="VP Sales, Head of Revenue, CMO, Founder, Head of Growth"></div>
+        <div class="save-row"><button class="btn-dark save-btn">Save</button></div>
+      </div>
+      <div class="set-block">
+        <h3>Signal types to track</h3>
+        <p>Choose which events trigger the agent to surface an account.</p>
+        <div class="chips"><span class="chip on">🎯 Purchase intent posts</span><span class="chip on">📈 Expansion signals</span><span class="chip on">👥 Executive hiring</span><span class="chip on">🔄 Competitor mentions</span><span class="chip">💼 Job changes</span><span class="chip">💰 Funding rounds</span><span class="chip">🏆 Awards</span></div>
+        <div class="save-row" style="margin-top:16px"><button class="btn-dark save-btn">Save</button></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <button class="modal-x" id="modal-close">✕</button>
+    <h3>AI-drafted message</h3>
+    <p class="modal-sub">To: <strong id="modal-to"></strong> &nbsp;·&nbsp; <span id="modal-role" style="color:var(--muted);font-size:13px"></span></p>
+    <textarea id="modal-ta"></textarea>
+    <div class="modal-foot">
+      <button class="btn-line" id="modal-dismiss">Dismiss</button>
+      <button class="btn-line" id="modal-regen">↻ Regenerate</button>
+      <button class="btn-draft" id="modal-send">Send via LinkedIn</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CODE GATE ──────────────────────────────────────
+const CODE = 'YESICAN';
+
+function checkCode() {
+  const val = document.getElementById('code-in').value.trim().toUpperCase();
+  const err = document.getElementById('code-err');
+  if (!val) { err.textContent = 'Please enter your access code'; return; }
+  if (val === CODE) {
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    window.scrollTo(0,0);
+  } else {
+    err.textContent = '✕  Invalid code — try again';
+    document.getElementById('code-in').value = '';
+    document.getElementById('code-in').focus();
+  }
+}
+
+document.getElementById('code-btn').addEventListener('click', checkCode);
+document.getElementById('code-in').addEventListener('keydown', function(e) {
+  document.getElementById('code-err').textContent = '';
+  if (e.key === 'Enter') checkCode();
+});
+
+// scroll to access section
+function scrollToAccess() {
+  document.getElementById('access').scrollIntoView({ behavior: 'smooth' });
+}
+document.getElementById('lp-cta-nav').addEventListener('click', scrollToAccess);
+document.getElementById('hero-cta').addEventListener('click', scrollToAccess);
+
+// ── LOGOUT ────────────────────────────────────────
+document.getElementById('logout-btn').addEventListener('click', function() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('landing').style.display = 'block';
+  window.scrollTo(0,0);
+});
+
+// ── SIDEBAR NAV ───────────────────────────────────
+function showPage(pageName) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById('pg-' + pageName);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.sb-btn').forEach(b => {
+    if (b.dataset.page === pageName) b.classList.add('active');
+  });
+}
+
+document.querySelectorAll('.sb-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    showPage(this.dataset.page);
+  });
+});
+
+// "View all →" button on dashboard
+document.querySelectorAll('[data-page="signals"]').forEach(function(el) {
+  if (!el.classList.contains('sb-btn')) {
+    el.addEventListener('click', function() { showPage('signals'); });
+  }
+});
+
+// ── DRAFT MODAL ───────────────────────────────────
+const modal = document.getElementById('modal');
+
+function openModal(to, role, msg) {
+  document.getElementById('modal-to').textContent = to;
+  document.getElementById('modal-role').textContent = role;
+  document.getElementById('modal-ta').value = msg;
+  modal.classList.add('open');
+}
+function closeModal() { modal.classList.remove('open'); }
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-dismiss').addEventListener('click', closeModal);
+document.getElementById('modal-send').addEventListener('click', closeModal);
+modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+
+document.getElementById('modal-regen').addEventListener('click', function() {
+  const ta = document.getElementById('modal-ta');
+  const orig = ta.value;
+  ta.value = '✦ Regenerating...';
+  setTimeout(function() {
+    ta.value = orig + '\n\nP.S. Happy to send over a quick case study first if that\'s easier.';
+  }, 800);
+});
+
+// attach draft buttons (event delegation)
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn-draft');
+  if (!btn) return;
+  const to = btn.dataset.to;
+  const role = btn.dataset.role;
+  const msg = btn.dataset.msg;
+  if (to && msg) openModal(to, role || '', msg);
+});
+
+// ── CHIPS ─────────────────────────────────────────
+document.querySelectorAll('.chip').forEach(function(chip) {
+  chip.addEventListener('click', function() {
+    this.classList.toggle('on');
+  });
+});
+
+// ── SAVE BUTTONS ──────────────────────────────────
+document.querySelectorAll('.save-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const orig = this.textContent;
+    this.textContent = '✓ Saved';
+    this.style.background = 'var(--green)';
+    const self = this;
+    setTimeout(function() {
+      self.textContent = orig;
+      self.style.background = '';
+    }, 2000);
+  });
+});
+
+// ── SCROLL REVEAL (landing) ───────────────────────
+const obs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'none';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.step, .proof-item, .who-card').forEach(function(el) {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(16px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
